@@ -37,8 +37,8 @@
   .panel .sub{margin:0 0 16px; color:var(--muted); font-size:13.5px}
   label{display:block; font-size:13px; font-weight:800; margin:16px 0 7px}
   label .hint{font-weight:500; color:var(--muted); font-size:12px}
-  input[type=text],input[type=number],input[type=date],select,textarea{
-    width:100%; padding:12px 13px; border:1.5px solid var(--line); border-radius:11px; background:#fff; font-size:15px; outline:none; transition:border-color .15s, box-shadow .15s}
+  input[type=text],input[type=number],input[type=date],input[type=tel],input[type=email],select,textarea{
+    width:100%; padding:12px 13px; border:1.5px solid var(--line); border-radius:11px; background:#fff; font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s}
   input:focus,select:focus,textarea:focus{border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,194,66,.25)}
   textarea{resize:vertical; min-height:64px}
   .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
@@ -58,6 +58,24 @@
   .btn-line{background:#fff; color:var(--text); border:1.5px solid var(--line)}
   .btn-wide{grid-column:1/-1}
   .note{font-size:12.5px; color:var(--muted); margin:12px 2px 0}
+  input:disabled{background:#f1efe7; color:var(--muted)}
+  .checklist{margin-top:18px; border:1px solid #f0dfae; border-radius:12px; padding:12px 14px; background:#fffdf4; font-size:13.5px}
+  .checklist strong{display:block; margin-bottom:6px; font-size:13px}
+  .checklist ul{margin:0; padding:0; list-style:none}
+  .checklist li{margin:3px 0; color:#b3261e; font-weight:700}
+  .checklist li.ok{color:#1e7d32}
+  .checklist.ready{border-color:#b7dfbc; background:#f2fbf3}
+  .missing{color:#b3261e; font-weight:800}
+  .sign .contact{margin-top:6px; color:var(--muted); font-size:14px; text-align:right; word-break:break-all}
+  tr.break td{color:var(--muted); background:#faf9f4}
+  .print-warning{display:none}
+  @media (max-width:480px){
+    .avatar{flex-basis:44px; width:44px; height:44px; font-size:19px}
+    .instructor{gap:12px; padding:15px}
+    table{font-size:13.5px} th,td{padding:9px 7px}
+    .seal{width:50px; height:50px; font-size:18px}
+    .row2{grid-template-columns:1fr 1fr}
+  }
   /* 미리보기 문서 */
   .preview-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 2px 12px}
   .preview-head h2{margin:0; font-size:17px}
@@ -107,8 +125,10 @@
     header,.panel,.preview-head,footer,.toast{display:none !important}
     main{display:block; padding:0; max-width:none}
     .doc{border:0; box-shadow:none; border-radius:0; padding:0}
-    .instructor,.money .total td,.seal{-webkit-print-color-adjust:exact; print-color-adjust:exact}
-    table,.instructor,.sign{break-inside:avoid}
+    .instructor,.money .total td,.seal,.meta div,th,tr.break td,.avatar{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+    table,.instructor,.sign,.doc-top{break-inside:avoid}
+    body.doc-incomplete .doc{display:none !important}
+    body.doc-incomplete .print-warning{display:block; font-size:16px; font-weight:800; color:#b3261e; border:2px solid #b3261e; border-radius:12px; padding:22px; text-align:center}
     h4{break-after:avoid}
   }
 </style>
@@ -138,6 +158,9 @@
     <label for="org">기관명 <span class="hint">제안서를 받을 기관·단체</span></label>
     <input type="text" id="org" placeholder="예) 강릉시 소상공인지원센터" autocomplete="organization">
 
+    <label for="manager">기관 담당자 <span class="hint">(선택, 제안서 수신인에 표시)</span></label>
+    <input type="text" id="manager" placeholder="예) 김담당" autocomplete="off">
+
     <label>교육 대상</label>
     <div class="chips" id="targetChips" role="group" aria-label="교육 대상 선택"></div>
 
@@ -146,8 +169,8 @@
 
     <div class="row2">
       <div>
-        <label for="hours">1회 강의 시간 <span class="hint">(시간)</span></label>
-        <input type="number" id="hours" min="0.5" max="12" step="0.5" value="2" inputmode="decimal">
+        <label for="hours">1회 강의 시간 <span class="hint">(시간, 15분 단위)</span></label>
+        <input type="number" id="hours" min="0.25" max="12" step="0.25" value="2" inputmode="decimal">
       </div>
       <div>
         <label for="sessions">회차 <span class="hint">(회)</span></label>
@@ -157,8 +180,8 @@
 
     <div class="row2">
       <div>
-        <label for="rate">시간당 강사료 <span class="hint">(원)</span></label>
-        <input type="number" id="rate" min="0" step="10000" value="150000" inputmode="numeric">
+        <label for="rate">시간당 강사료 <span class="hint">(원, 직접 입력 필수)</span></label>
+        <input type="number" id="rate" min="0" step="10000" placeholder="단가를 입력하세요" inputmode="numeric">
       </div>
       <div>
         <label for="people">예상 인원 <span class="hint">(명, 선택)</span></label>
@@ -169,6 +192,10 @@
     <label class="vat" for="vatIncluded">
       <input type="checkbox" id="vatIncluded">
       입력한 시간당 단가에 부가세(10%) 포함
+    </label>
+    <label class="vat" for="freeLecture">
+      <input type="checkbox" id="freeLecture">
+      강사료 없음 (무료 강의로 제안)
     </label>
 
     <div class="row2">
@@ -185,18 +212,26 @@
     <label for="memo">기관 요청사항·특이사항 <span class="hint">(선택, 제안서에 반영)</span></label>
     <textarea id="memo" placeholder="예) 실습 위주로 진행해 주세요. 노트북은 기관에서 준비합니다."></textarea>
 
+    <label for="phone">회신 연락처 <span class="hint">(전화·이메일 중 하나 이상 필수, 제안서에 표시)</span></label>
+    <input type="tel" id="phone" placeholder="전화번호" autocomplete="tel" inputmode="tel">
+    <label for="email" class="hint" style="margin-top:8px">이메일</label>
+    <input type="email" id="email" placeholder="이메일 주소" autocomplete="email" inputmode="email">
+
+    <div class="checklist" id="checklist" role="status" aria-live="polite"></div>
+
     <div class="actions">
       <button class="btn btn-black" type="button" id="btnPrint">인쇄 / PDF 저장</button>
       <button class="btn btn-gold" type="button" id="btnCopy">전체 복사하기</button>
       <button class="btn btn-line btn-wide" type="button" id="btnReset">입력 초기화</button>
     </div>
-    <p class="note">인쇄 창에서 프린터 대신 “PDF로 저장”을 고르면 PDF 파일이 됩니다. 견적은 입력하신 단가 기준이며, 최종 금액은 기관 협의 후 확정하세요.</p>
+    <p class="note">인쇄 창에서 프린터 대신 “PDF로 저장”을 고르면 PDF 파일이 됩니다. 기관명·단가·회신 연락처가 모두 입력돼야 인쇄·복사가 됩니다. 회신 연락처만 이 브라우저에 저장돼 다음 제안서에도 자동으로 채워지고, 그 외 입력은 저장·전송되지 않습니다.</p>
   </section>
 
   <!-- 미리보기 -->
   <section aria-label="제안서 미리보기">
     <div class="preview-head"><h2>제안서 미리보기</h2><span id="docState">입력하면 자동 완성됩니다</span></div>
     <article class="doc" id="doc"></article>
+    <div class="print-warning">아직 발송할 수 없는 제안서예요.<br>기관명·시간당 단가·회신 연락처를 입력한 뒤 다시 인쇄하세요.</div>
   </section>
 </main>
 
@@ -208,16 +243,16 @@
 
 /* ---------- 데이터: 대상 / 주제 / 커리큘럼 ---------- */
 var TARGETS = {
-  merchant: { name: "소상공인", tag: "매출·홍보 실전", goal: "배운 내용을 당일 가게 홍보에 바로 적용할 수 있게, 실습 중심으로 진행합니다." },
-  senior:   { name: "시니어",   tag: "천천히, 반복 실습", goal: "전문 용어를 줄이고 한 단계씩 함께 눌러 보며, 혼자서도 다시 할 수 있게 반복 실습합니다." },
-  student:  { name: "중학생",   tag: "참여·미션 중심", goal: "화면 공개와 참여형 미션으로 진행해, 진로 탐색과 디지털 역량으로 이어지게 합니다." },
-  worker:   { name: "직장인",   tag: "업무 효율·자동화", goal: "반복 업무를 줄이는 실무 적용에 초점을 맞춰, 강의 후 바로 쓰는 결과물을 만듭니다." }
+  merchant: { name: "소상공인", obj: "소상공인을", tag: "매출·홍보 실전", goal: "배운 내용을 당일 가게 홍보에 바로 적용할 수 있게, 실습 중심으로 진행합니다." },
+  senior:   { name: "시니어",   obj: "시니어를",   tag: "천천히, 반복 실습", goal: "전문 용어를 줄이고 한 단계씩 함께 눌러 보며, 혼자서도 다시 할 수 있게 반복 실습합니다." },
+  student:  { name: "중학생",   obj: "중학생을",   tag: "참여·미션 중심", goal: "화면 공개와 참여형 미션으로 진행해, 진로 탐색과 디지털 역량으로 이어지게 합니다." },
+  worker:   { name: "직장인",   obj: "직장인을",   tag: "업무 효율·자동화", goal: "반복 업무를 줄이는 실무 적용에 초점을 맞춰, 강의 후 바로 쓰는 결과물을 만듭니다." }
 };
 
 var TOPICS = {
   ai: {
     name: "AI 활용", tag: "챗GPT·생성형 AI",
-    title: function(t){ return t + "을 위한 실전 AI 활용 강의"; },
+    title: function(t){ return t + " 위한 실전 AI 활용 강의"; },
     modules: [
       ["AI, 겁먹지 않고 시작하기", "생성형 AI가 잘하는 일과 못하는 일, 무료로 시작하는 방법"],
       ["질문 잘하는 법: 프롬프트 기본기", "역할·상황·형식을 넣으면 답이 달라지는 원리와 실습"],
@@ -229,7 +264,7 @@ var TOPICS = {
   },
   sns: {
     name: "SNS 마케팅", tag: "인스타그램·네이버",
-    title: function(t){ return t + "을 위한 SNS 마케팅 실전 강의"; },
+    title: function(t){ return t + " 위한 SNS 마케팅 실전 강의"; },
     modules: [
       ["우리 채널 진단하기", "프로필·소개글·대표 게시물이 첫인상을 만드는 방식 점검"],
       ["고객이 멈추는 콘텐츠 기획", "질문형 훅과 저장·공유를 부르는 주제 잡는 법"],
@@ -241,7 +276,7 @@ var TOPICS = {
   },
   phone: {
     name: "스마트폰", tag: "기초부터 생활 활용",
-    title: function(t){ return t + "을 위한 스마트폰 생활 활용 강의"; },
+    title: function(t){ return t + " 위한 스마트폰 생활 활용 강의"; },
     modules: [
       ["스마트폰 기본 설정 다지기", "글자 크기, 화면, 소리, 와이파이 등 내게 맞게 조정"],
       ["사진 찍고 정리하고 공유하기", "흔들리지 않게 찍는 법, 앨범 정리, 가족에게 보내기"],
@@ -253,7 +288,7 @@ var TOPICS = {
   },
   blog: {
     name: "블로그·릴스", tag: "글쓰기·숏폼 제작",
-    title: function(t){ return t + "을 위한 블로그·릴스 제작 강의"; },
+    title: function(t){ return t + " 위한 블로그·릴스 제작 강의"; },
     modules: [
       ["주제와 키워드 잡기", "읽히는 글·영상의 출발점, 검색 키워드 고르는 법"],
       ["블로그 글 구조 만들기", "제목, 도입, 소제목, 사진 배치까지 한 편 완성하는 흐름"],
@@ -278,7 +313,7 @@ var INSTRUCTOR = {
   role: "디지털·AI·SNS 강사 · 강릉 브링키(Bringkey) 대표",
   points: [
     "롯데그룹·신세계그룹 교육·마케팅 경력 (2006~2017)",
-    "중앙대학교 경영학부 졸업, 식자재마트 본부장·신재생에너지 신사업기획·마케팅 경력",
+    "중앙대학교 경영학부 졸업, 대구·경북 식자재마트 본부장(약 4년)·제주 신재생에너지 신사업기획·마케팅(3년) 경력",
     "디지털배움터, SW미래인재양성과정, 시니어 스마트폰, 소상공인·직장인 AI/N잡, 중학생 AI·마케팅 진로 교육 출강",
     "강릉 기반 소상공인 마케팅·콘텐츠 제작 실무 병행 (블로그·릴스·숏폼 운영)"
   ]
@@ -288,6 +323,18 @@ var INSTRUCTOR = {
 var state = { target: "merchant", topic: "ai" };
 var $ = function(id){ return document.getElementById(id); };
 var won = function(n){ return Math.round(n).toLocaleString("ko-KR") + "원"; };
+var fmtNum = function(n){ return String(Math.round(n * 100) / 100); };
+/* 0.75 -> "45분", 1.5 -> "1시간 30분", 2 -> "2시간" */
+function fmtHours(h){
+  var min = Math.round(h * 60);
+  if (min < 60) return min + "분";
+  var rest = min % 60;
+  return Math.floor(min / 60) + "시간" + (rest ? " " + rest + "분" : "");
+}
+function todayISO(){
+  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
 var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 
@@ -303,41 +350,87 @@ function buildChips(containerId, data, key){
   });
 }
 
-/* 총 시간에 맞춰 모듈 수와 배분 시간을 정한다 */
+function updateChips(containerId, key){
+  Array.prototype.forEach.call($(containerId).children, function(b){
+    b.setAttribute("aria-pressed", state[key] === b.dataset.value ? "true" : "false");
+  });
+}
+
+/* 총 시간에 맞춰 모듈 수와 배분 시간을 정한다 (3시간 이상은 휴식 포함) */
 function planModules(topic, totalHours){
   var all = topic.modules;
-  var count = totalHours <= 1 ? 3 : totalHours <= 2 ? 4 : totalHours <= 3 ? 5 : 6;
+  var valid = totalHours > 0;
+  var count = !valid ? 4 : totalHours <= 1 ? 3 : totalHours <= 2 ? 4 : totalHours <= 3 ? 5 : 6;
   count = Math.min(count, all.length);
   var picked = all.slice(0, count);
   /* 마지막 모듈(정리·주의)은 항상 포함 */
   if (count < all.length && picked.indexOf(all[all.length - 1]) === -1) picked[count - 1] = all[all.length - 1];
+  if (!valid) return picked.map(function(m){ return { title: m[0], desc: m[1], minutes: null }; });
   var totalMin = Math.round(totalHours * 60);
-  var base = Math.floor(totalMin / count), rest = totalMin - base * count;
-  return picked.map(function(m, i){
+  var breakMin = totalHours >= 3 ? 10 * Math.floor(totalHours / 2) : 0;
+  var moduleMin = totalMin - breakMin;
+  var base = Math.floor(moduleMin / count), rest = moduleMin - base * count;
+  var out = picked.map(function(m, i){
     return { title: m[0], desc: m[1], minutes: base + (i < rest ? 1 : 0) };
   });
+  if (breakMin > 0) out.splice(Math.ceil(count / 2), 0,
+    { title: "휴식", desc: "", minutes: breakMin, isBreak: true });
+  return out;
 }
 
 function readInputs(){
   var hours = parseFloat($("hours").value); if (!(hours > 0)) hours = 0;
-  var sessions = parseInt($("sessions").value, 10); if (!(sessions > 0)) sessions = 1;
-  var rate = parseFloat($("rate").value); if (!(rate >= 0)) rate = 0;
+  var sessions = parseFloat($("sessions").value); if (isNaN(sessions)) sessions = 0;
+  var rate = parseFloat($("rate").value); if (isNaN(rate)) rate = 0;
   return {
     org: $("org").value.trim(),
+    manager: $("manager").value.trim(),
     hours: hours, sessions: sessions, rate: rate,
+    rateRaw: $("rate").value.trim(),
     people: $("people").value.trim(),
     vatIncluded: $("vatIncluded").checked,
+    free: $("freeLecture").checked,
     date: $("date").value, place: $("place").value.trim(),
-    memo: $("memo").value.trim()
+    memo: $("memo").value.trim(),
+    phone: $("phone").value.trim(),
+    email: $("email").value.trim()
   };
 }
 
+/* 발송 전 필수 확인. [{id, msg}] 반환, 비어 있으면 발송 가능 */
+function validate(inp){
+  var errs = [];
+  if (!inp.org) errs.push({ id: "org", msg: "기관명을 입력하세요." });
+  else if (inp.org.indexOf("[예시]") !== -1)
+    errs.push({ id: "org", msg: "예시 기관명을 실제 기관명으로 바꾸세요." });
+  if (!(inp.hours >= 0.25 && inp.hours <= 12) ||
+      Math.abs(inp.hours * 4 - Math.round(inp.hours * 4)) > 1e-9)
+    errs.push({ id: "hours", msg: "1회 강의 시간을 15분 단위(0.25~12시간)로 입력하세요." });
+  if (!Number.isInteger(inp.sessions) || inp.sessions < 1 || inp.sessions > 52)
+    errs.push({ id: "sessions", msg: "회차를 1~52회 사이 정수로 입력하세요." });
+  if (inp.people && (!/^\d+$/.test(inp.people) || +inp.people < 1 || +inp.people > 10000))
+    errs.push({ id: "people", msg: "예상 인원을 1명 이상 정수로 입력하거나 비워 두세요." });
+  if (!inp.free && (!inp.rateRaw || !Number.isInteger(inp.rate) || inp.rate <= 0))
+    errs.push({ id: "rate", msg: "시간당 강사료를 직접 입력하세요. (무료면 '강사료 없음' 체크)" });
+  if (!inp.phone && !inp.email)
+    errs.push({ id: "phone", msg: "회신 연락처(전화·이메일 중 하나 이상)를 입력하세요." });
+  if (inp.phone && !/^\d{9,11}$/.test(inp.phone.replace(/\D/g, "")))
+    errs.push({ id: "phone", msg: "전화번호 자릿수를 확인하세요." });
+  if (inp.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inp.email))
+    errs.push({ id: "email", msg: "이메일 형식을 확인하세요." });
+  if (inp.date && inp.date < todayISO())
+    errs.push({ id: "date", msg: "희망 일정이 지난 날짜예요. 확인하거나 비워 두세요." });
+  return errs;
+}
+
 function calcEstimate(inp){
-  var totalHours = inp.hours * inp.sessions;
-  var gross = inp.rate * totalHours;
+  var totalHours = Math.max(0, inp.hours * inp.sessions);
+  if (inp.free) return { totalHours: totalHours, supply: 0, vat: 0, total: 0 };
+  /* 원 단위 정수로 맞춰 공급가액+부가세=합계가 표시 금액과도 일치하게 한다 */
+  var gross = Math.round(inp.rate * totalHours);
   var supply, vat, total;
-  if (inp.vatIncluded){ total = gross; supply = total / 1.1; vat = total - supply; }
-  else { supply = gross; vat = supply * 0.1; total = supply + vat; }
+  if (inp.vatIncluded){ total = gross; supply = Math.round(total / 1.1); vat = total - supply; }
+  else { supply = gross; vat = Math.round(supply * 0.1); total = supply + vat; }
   return { totalHours: totalHours, supply: supply, vat: vat, total: total };
 }
 
@@ -355,37 +448,95 @@ function buildProposal(){
   var inp = readInputs();
   var target = TARGETS[state.target], topic = TOPICS[state.topic];
   var est = calcEstimate(inp);
-  var modules = planModules(topic, inp.hours || 1);
+  var modules = planModules(topic, inp.hours);
   return { inp: inp, target: target, topic: topic, est: est, modules: modules,
-           title: topic.title(target.name) };
+           title: topic.title(target.obj) };
+}
+
+function estimateBasis(inp, est){
+  if (inp.free) return "무료 강의로 제안";
+  if (inp.vatIncluded)
+    return "시간당 " + won(inp.rate) + "(부가세 포함) × 총 " + fmtHours(est.totalHours) +
+           " = " + won(est.total) + " 중 공급가액 환산";
+  return "시간당 " + won(inp.rate) + " × 총 " + fmtHours(est.totalHours);
 }
 
 function render(){
-  buildChips("targetChips", TARGETS, "target");
-  buildChips("topicChips", TOPICS, "topic");
+  updateChips("targetChips", "target");
+  updateChips("topicChips", "topic");
   var p = buildProposal(), inp = p.inp, est = p.est;
-  $("docState").textContent = inp.org ? inp.org + " 제출용" : "기관명을 입력하면 제출용으로 완성됩니다";
+  var errs = validate(inp);
 
-  var rows = p.modules.map(function(m, i){
-    return "<tr><td class='time'>" + m.minutes + "분</td><td><strong>" + (i + 1) + ". " + esc(m.title) +
+  $("rate").disabled = inp.free;
+  $("vatIncluded").disabled = inp.free;
+  document.body.classList.toggle("doc-incomplete", errs.length > 0);
+  document.title = (!errs.length && inp.org)
+    ? "강의제안서_" + inp.org.replace(/[\\/:*?"<>|]/g, "")
+    : "브링키 강의 제안서·견적 자동 생성기";
+  $("docState").textContent = errs.length
+    ? "발송 전 확인 필요 " + errs.length + "건"
+    : inp.org + " 제출용 · 발송 가능";
+
+  var box = $("checklist");
+  box.className = "checklist" + (errs.length ? "" : " ready");
+  box.innerHTML = errs.length
+    ? "<strong>발송 전 확인이 필요해요</strong><ul>" +
+      errs.map(function(e){ return "<li>• " + esc(e.msg) + "</li>"; }).join("") + "</ul>"
+    : "<strong>발송 준비 완료</strong><ul><li class='ok'>✓ 기관명·단가·회신 연락처가 모두 입력됐어요. 인쇄·복사할 수 있습니다.</li></ul>";
+
+  var num = 0;
+  var rows = p.modules.map(function(m){
+    var min = m.minutes == null ? "—" : m.minutes + "분";
+    if (m.isBreak)
+      return "<tr class='break'><td class='time'>" + min + "</td><td><strong>휴식</strong></td></tr>";
+    num++;
+    return "<tr><td class='time'>" + min + "</td><td><strong>" + num + ". " + esc(m.title) +
            "</strong><span class='desc'>" + esc(m.desc) + "</span></td></tr>";
   }).join("");
 
   var memoHtml = inp.memo
     ? "<h4>기관 요청사항 반영</h4><p>" + esc(inp.memo).replace(/\n/g, "<br>") + "</p>" : "";
 
+  var toHtml = inp.org
+    ? "<b>" + esc(inp.org) + "</b>" + (inp.manager ? " " + esc(inp.manager) : "") + " 담당자님께"
+    : "<span class='missing'>[기관명 입력 필요]</span> 담당자님께";
+
+  var hoursHtml = inp.hours > 0
+    ? fmtHours(inp.hours) + " × " + fmtNum(inp.sessions) + "회 (총 " + fmtHours(est.totalHours) + ")"
+    : "<span class='missing'>시간 입력 필요</span>";
+
+  var estRows;
+  if (!inp.free && !(inp.rate > 0)) {
+    estRows =
+      "<tr><td>강사료 (공급가액)</td><td><span class='missing'>시간당 단가 미입력</span> × 총 " +
+        fmtHours(est.totalHours) + "</td><td>단가 입력 후 산출</td></tr>" +
+      "<tr><td>부가세 (10%)</td><td>공급가액의 10%</td><td>—</td></tr>" +
+      "<tr class='total'><td>합계</td><td>부가세 포함</td><td>단가 입력 후 산출</td></tr>";
+  } else {
+    estRows =
+      "<tr><td>강사료 (공급가액)</td><td>" + esc(estimateBasis(inp, est)) + "</td><td>" + won(est.supply) + "</td></tr>" +
+      "<tr><td>부가세 (10%)</td><td>공급가액의 10%</td><td>" + won(est.vat) + "</td></tr>" +
+      "<tr class='total'><td>합계</td><td>부가세 포함</td><td>" + won(est.total) + "</td></tr>";
+  }
+
+  var contactParts = [];
+  if (inp.phone) contactParts.push("전화 " + esc(inp.phone));
+  if (inp.email) contactParts.push("이메일 " + esc(inp.email));
+  var contactHtml = contactParts.length
+    ? "<div class='contact'>회신 연락처 · " + contactParts.join(" · ") + "</div>"
+    : "<div class='contact missing'>회신 연락처 입력 필요 (전화·이메일 중 하나 이상)</div>";
+
   $("doc").innerHTML =
     "<div class='doc-top'><div>" +
       "<div class='kicker'>LECTURE PROPOSAL · BRINGKEY</div>" +
       "<h3>" + esc(p.title) + "</h3>" +
-      "<p class='to'>" + (inp.org ? "<b>" + esc(inp.org) + "</b> 담당자님께" : "기관 담당자님께") +
-      " — 아래와 같이 강의를 제안드립니다.</p></div>" +
+      "<p class='to'>" + toHtml + " — 아래와 같이 강의를 제안드립니다.</p></div>" +
       "<div class='seal' aria-hidden='true'>BK</div></div>" +
 
     "<div class='meta'>" +
       "<div><small>교육 대상</small><strong>" + esc(p.target.name) + (inp.people ? " " + esc(inp.people) + "명" : "") + "</strong></div>" +
       "<div><small>강의 주제</small><strong>" + esc(p.topic.name) + "</strong></div>" +
-      "<div><small>강의 시간</small><strong>" + inp.hours + "시간 × " + inp.sessions + "회 (총 " + est.totalHours + "시간)</strong></div>" +
+      "<div><small>강의 시간</small><strong>" + hoursHtml + "</strong></div>" +
       "<div><small>일정 · 장소</small><strong>" + esc(fmtDate(inp.date)) + (inp.place ? " · " + esc(inp.place) : "") + "</strong></div>" +
     "</div>" +
 
@@ -398,7 +549,9 @@ function render(){
       "<ul>" + INSTRUCTOR.points.map(function(s){ return "<li>" + esc(s) + "</li>"; }).join("") + "</ul>" +
     "</div></div>" +
 
-    "<h4>커리큘럼 (1회 " + inp.hours + "시간 기준" + (inp.sessions > 1 ? ", 회차별 심화 진행" : "") + ")</h4>" +
+    "<h4>커리큘럼 (" + (inp.hours > 0
+      ? "1회 " + fmtHours(inp.hours) + " 기준" + (inp.sessions > 1 ? ", 회차별 심화 진행" : "")
+      : "시간 입력 후 배분됩니다") + ")</h4>" +
     "<table><thead><tr><th>시간</th><th>내용</th></tr></thead><tbody>" + rows + "</tbody></table>" +
     "<p class='fine'>※ 수강생 수준과 기관 요청에 따라 세부 내용과 시간 배분은 조정할 수 있습니다. 실습이 포함된 강의는 스마트폰 또는 노트북 지참을 권장합니다.</p>" +
 
@@ -406,15 +559,13 @@ function render(){
 
     "<h4>견적</h4>" +
     "<table class='money'><thead><tr><th>항목</th><th>산출 근거</th><th>금액</th></tr></thead><tbody>" +
-      "<tr><td>강사료 (공급가액)</td><td>시간당 " + won(inp.rate) + (inp.vatIncluded ? " (부가세 포함 단가)" : "") +
-        " × 총 " + est.totalHours + "시간</td><td>" + won(est.supply) + "</td></tr>" +
-      "<tr><td>부가세 (10%)</td><td>공급가액의 10%</td><td>" + won(est.vat) + "</td></tr>" +
-      "<tr class='total'><td>합계</td><td>부가세 포함</td><td>" + won(est.total) + "</td></tr>" +
+      estRows +
     "</tbody></table>" +
-    "<p class='fine'>※ 교재·자료 파일 제공 포함. 교통비 등 실비는 기관 규정에 따라 별도 협의할 수 있습니다.</p>" +
+    "<p class='fine'>※ 교재·자료 파일 제공 포함. 교통비 등 실비는 기관 규정에 따라 별도 협의할 수 있으며, 최종 일정·금액은 기관 협의 후 확정합니다.</p>" +
 
     "<div class='sign'><div class='date'>" + todayStr() + "</div>" +
-    "<div class='name'>제안자 <b>" + INSTRUCTOR.name + "</b> · 브링키 대표</div></div>";
+    "<div><div class='name'>제안자 <b>" + INSTRUCTOR.name + "</b> · 브링키 대표</div>" +
+    contactHtml + "</div></div>";
 }
 
 /* 복사할 텍스트 버전 */
@@ -422,12 +573,13 @@ function proposalText(){
   var p = buildProposal(), inp = p.inp, est = p.est;
   var lines = [];
   lines.push("[강의 제안서] " + p.title);
-  lines.push((inp.org || "기관") + " 담당자님께");
+  lines.push((inp.org || "기관") + (inp.manager ? " " + inp.manager : "") + " 담당자님께");
   lines.push("");
   lines.push("■ 강의 개요");
   lines.push("- 교육 대상: " + p.target.name + (inp.people ? " " + inp.people + "명" : ""));
   lines.push("- 강의 주제: " + p.topic.name);
-  lines.push("- 강의 시간: " + inp.hours + "시간 × " + inp.sessions + "회 (총 " + est.totalHours + "시간)");
+  lines.push("- 강의 시간: " + fmtHours(inp.hours) + " × " + fmtNum(inp.sessions) +
+             "회 (총 " + fmtHours(est.totalHours) + ")");
   lines.push("- 일정·장소: " + fmtDate(inp.date) + (inp.place ? " · " + inp.place : ""));
   lines.push("- 운영 방향: " + p.target.goal);
   lines.push("  " + TARGET_NOTE[state.target]);
@@ -436,21 +588,39 @@ function proposalText(){
   lines.push(INSTRUCTOR.name + " — " + INSTRUCTOR.role);
   INSTRUCTOR.points.forEach(function(s){ lines.push("- " + s); });
   lines.push("");
-  lines.push("■ 커리큘럼 (1회 " + inp.hours + "시간 기준)");
-  p.modules.forEach(function(m, i){
-    lines.push((i + 1) + ". (" + m.minutes + "분) " + m.title + " — " + m.desc);
+  lines.push("■ 커리큘럼 (1회 " + fmtHours(inp.hours) + " 기준)");
+  var num = 0;
+  p.modules.forEach(function(m){
+    if (m.isBreak){ lines.push("- 휴식 (" + m.minutes + "분)"); return; }
+    num++;
+    lines.push(num + ". (" + m.minutes + "분) " + m.title + " — " + m.desc);
   });
   if (inp.memo){ lines.push(""); lines.push("■ 기관 요청사항 반영"); lines.push(inp.memo); }
   lines.push("");
   lines.push("■ 견적");
-  lines.push("- 강사료(공급가액): 시간당 " + won(inp.rate) + (inp.vatIncluded ? " (부가세 포함 단가)" : "") +
-             " × 총 " + est.totalHours + "시간 = " + won(est.supply));
+  lines.push("- 강사료(공급가액): " + estimateBasis(inp, est) + " = " + won(est.supply));
   lines.push("- 부가세(10%): " + won(est.vat));
   lines.push("- 합계(부가세 포함): " + won(est.total));
+  lines.push("- 교재·자료 파일 제공 포함, 교통비 등 실비는 기관 규정에 따라 별도 협의 가능");
+  lines.push("- 최종 일정·금액은 기관 협의 후 확정합니다.");
   lines.push("");
   lines.push(todayStr());
   lines.push("제안자 " + INSTRUCTOR.name + " · 브링키 대표");
+  var contactParts = [];
+  if (inp.phone) contactParts.push("전화 " + inp.phone);
+  if (inp.email) contactParts.push("이메일 " + inp.email);
+  if (contactParts.length) lines.push("회신 연락처: " + contactParts.join(" · "));
   return lines.join("\n");
+}
+
+/* 발송 가능할 때만 true. 아니면 첫 오류를 알리고 해당 입력칸으로 이동 */
+function guard(){
+  var errs = validate(readInputs());
+  if (!errs.length) return true;
+  toast(errs[0].msg);
+  var el = $(errs[0].id);
+  if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
+  return false;
 }
 
 var toastTimer = null;
@@ -461,6 +631,7 @@ function toast(msg){
 }
 
 function copyAll(){
+  if (!guard()) return;
   var text = proposalText();
   function done(){ toast("제안서 전체가 복사됐어요. 메일·문서에 붙여 넣으세요."); }
   function fallback(){
@@ -477,35 +648,55 @@ function copyAll(){
 }
 
 /* ---------- 이벤트 ---------- */
-["org","hours","sessions","rate","people","date","place","memo"].forEach(function(id){
+["org","manager","hours","sessions","rate","people","date","place","memo","phone","email"].forEach(function(id){
   $(id).addEventListener("input", render);
 });
 $("vatIncluded").addEventListener("change", render);
+$("freeLecture").addEventListener("change", render);
+
+/* 회신 연락처만 이 브라우저에 저장해 다음 제안서에도 채운다 */
+var CONTACT_KEY = "bringkey-proposal-contact-v1";
+["phone","email"].forEach(function(id){
+  $(id).addEventListener("input", function(){
+    try { localStorage.setItem(CONTACT_KEY,
+      JSON.stringify({ phone: $("phone").value.trim(), email: $("email").value.trim() })); }
+    catch (e) { /* 저장 불가 환경에서는 무시 */ }
+  });
+});
 
 $("btnSample").addEventListener("click", function(){
-  $("org").value = "강릉시 소상공인지원센터";
+  /* 예시는 완성본처럼 보이지 않게 [예시] 표시 + 단가·연락처는 비워 둔다 */
+  $("org").value = "[예시] 강릉시 소상공인지원센터";
+  $("manager").value = "";
   state.target = "merchant"; state.topic = "ai";
   $("hours").value = 2; $("sessions").value = 2;
-  $("rate").value = 150000; $("people").value = 20;
-  $("vatIncluded").checked = false;
-  $("place").value = "센터 교육장";
+  $("rate").value = ""; $("people").value = 20;
+  $("vatIncluded").checked = false; $("freeLecture").checked = false;
+  $("date").value = ""; $("place").value = "센터 교육장";
   $("memo").value = "실습 위주로 진행해 주세요. 수강생은 스마트폰을 지참합니다.";
   render();
-  toast("예시 데이터가 채워졌어요. 제안서를 확인해 보세요.");
+  toast("예시예요. 기관명·단가·회신 연락처를 실제 값으로 바꾸면 발송할 수 있어요.");
   if (window.innerWidth <= 900) $("doc").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
 $("btnReset").addEventListener("click", function(){
-  ["org","people","date","place","memo"].forEach(function(id){ $(id).value = ""; });
-  $("hours").value = 2; $("sessions").value = 1; $("rate").value = 150000;
-  $("vatIncluded").checked = false;
+  ["org","manager","people","date","place","memo","rate"].forEach(function(id){ $(id).value = ""; });
+  $("hours").value = 2; $("sessions").value = 1;
+  $("vatIncluded").checked = false; $("freeLecture").checked = false;
   state.target = "merchant"; state.topic = "ai";
-  render(); toast("입력이 초기화됐어요.");
+  render(); toast("입력이 초기화됐어요. 회신 연락처는 그대로 유지했습니다.");
 });
 
-$("btnPrint").addEventListener("click", function(){ window.print(); });
+$("btnPrint").addEventListener("click", function(){ if (guard()) window.print(); });
 $("btnCopy").addEventListener("click", copyAll);
 
+buildChips("targetChips", TARGETS, "target");
+buildChips("topicChips", TOPICS, "topic");
+try {
+  var saved = JSON.parse(localStorage.getItem(CONTACT_KEY) || "null");
+  if (saved) { $("phone").value = saved.phone || ""; $("email").value = saved.email || ""; }
+} catch (e) { /* 저장 불가 환경에서는 무시 */ }
+$("date").min = todayISO();
 render();
 </script>
 </body>
